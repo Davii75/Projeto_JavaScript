@@ -126,14 +126,16 @@ const StreamFlixAPI = (() => {
       .map(normalizeMovie);
   };
 
-  const getPopularSeries = async () => {
-    const data = await safeFetch(
-      `${TMDB_BASE_URL}/tv/popular?api_key=${TMDB_API_KEY}&language=pt-BR&page=1`
+  const getPopularSeries = async (pages = 4) => {
+    const requests = Array.from({ length: pages }, (_, i) =>
+      safeFetch(`${TMDB_BASE_URL}/tv/popular?api_key=${TMDB_API_KEY}&language=pt-BR&page=${i + 1}`)
     );
 
-    return (data.results || [])
+    const responses = await Promise.all(requests);
+    const combined = responses.flatMap(data => data.results || []);
+
+    return combined
       .filter(item => item.poster_path)
-      .slice(0, 12)
       .map(normalizeSerie);
   };
 

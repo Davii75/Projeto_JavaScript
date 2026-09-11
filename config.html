@@ -131,6 +131,11 @@
     </div>
 
     <div class="form-group">
+      <label class="form-label">ID do TMDB (opcional — habilita reprodução via Pomfy)</label>
+      <input type="number" id="f-tmdbid" class="form-input" placeholder="Ex: 550" min="1">
+    </div>
+
+    <div class="form-group">
       <label class="form-label">Descrição</label>
       <textarea id="f-desc" class="form-input" rows="3" placeholder="Breve sinopse..."></textarea>
     </div>
@@ -244,6 +249,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('f-rating').value = item.rating;
     document.getElementById('f-thumb').value = item.thumb ?? '';
     document.getElementById('f-desc').value = item.desc ?? '';
+    document.getElementById('f-tmdbid').value = item.tmdbId ?? '';
     document.getElementById('f-featured').checked = !!item.featured;
     document.getElementById('form-error').classList.add('hidden');
 
@@ -261,6 +267,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('f-rating').value = '';
       document.getElementById('f-thumb').value = '';
       document.getElementById('f-desc').value = '';
+      document.getElementById('f-tmdbid').value = '';
       document.getElementById('f-featured').checked = false;
       document.getElementById('form-error').classList.add('hidden');
       document.getElementById('content-modal').classList.add('open');
@@ -285,6 +292,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const rating = parseFloat(document.getElementById('f-rating').value);
       const thumb  = document.getElementById('f-thumb').value.trim();
       const desc   = document.getElementById('f-desc').value.trim();
+      const tmdbIdRaw = document.getElementById('f-tmdbid').value.trim();
+      const tmdbId = tmdbIdRaw ? parseInt(tmdbIdRaw, 10) : null;
       const featured = document.getElementById('f-featured').checked;
       const errEl  = document.getElementById('form-error');
 
@@ -309,7 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       }
 
-      const data = { title, type, genre, year, rating, thumb, desc, featured };
+      const data = { title, type, genre, year, rating, thumb, desc, tmdbId, featured };
 
       if (editingId) {
         AppState.updateContent(editingId, data);

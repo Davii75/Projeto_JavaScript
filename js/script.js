@@ -70,7 +70,7 @@ function renderHero() {
   }
 
   document.getElementById('hero-play').addEventListener('click', () => {
-    UI.showToast(`▶ Reproduzindo: ${featured.title}`, 'info');
+    PomfyPlayer.open(featured);
   });
 
   const favBtn = document.getElementById('hero-fav');
@@ -199,7 +199,7 @@ function openContentModal(item) {
 
   if (watchBtn) {
     watchBtn.onclick = () => {
-      UI.showToast(`▶ Reproduzindo: ${item.title}`, 'info');
+      PomfyPlayer.open(item);
     };
   }
 

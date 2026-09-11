@@ -54,10 +54,66 @@ document.addEventListener('DOMContentLoaded', async () => {
       card.addEventListener('click', () => {
         const id = Number(card.dataset.id);
         const item = findContentById(id);
-        if (item) UI.showToast(`▶ ${item.title}`, 'info');
+        if (item) openContentModal(item);
       });
     });
   }
+
+  function openContentModal(item) {
+    const overlay = document.getElementById('content-modal');
+    if (!overlay) return;
+
+    const isFav = AppState.isFavorite(item.id);
+    const typeMap = { serie: 'Série', filme: 'Filme', doc: 'Documentário', anime: 'Anime' };
+
+    overlay.querySelector('#modal-title').textContent = item.title;
+    overlay.querySelector('#modal-type').textContent =
+      item.source === 'tmdb'
+        ? `${typeMap[item.type] ?? item.type} · TMDB`
+        : typeMap[item.type] ?? item.type;
+    overlay.querySelector('#modal-year').textContent = item.year;
+    overlay.querySelector('#modal-rating').textContent = `★ ${item.rating}`;
+    overlay.querySelector('#modal-genre').textContent = item.genre;
+    overlay.querySelector('#modal-desc').textContent = item.desc;
+
+    const watchBtn = overlay.querySelector('#modal-watch-btn');
+    if (watchBtn) {
+      watchBtn.onclick = () => PomfyPlayer.open(item);
+    }
+
+    const favBtn = overlay.querySelector('#modal-fav-btn');
+    favBtn.textContent = isFav ? '♥ Nos Favoritos' : '+ Adicionar';
+    favBtn.onclick = () => {
+      const user = AppState.getUser();
+
+      if (!user) {
+        UI.showToast('Faça login para adicionar aos favoritos.', 'error');
+        setTimeout(() => { window.location.href = 'login.html'; }, 900);
+        return;
+      }
+
+      const now = AppState.toggleFavorite(item.id);
+      favBtn.textContent = now ? '♥ Nos Favoritos' : '+ Adicionar';
+      UI.showToast(now ? 'Adicionado aos favoritos!' : 'Removido dos favoritos.', now ? 'success' : 'info');
+    };
+
+    overlay.classList.add('open');
+  }
+
+  function setupContentModalEvents() {
+    const overlay = document.getElementById('content-modal');
+    const closeBtn = document.getElementById('modal-close');
+    if (!overlay) return;
+
+    const closeModal = () => overlay.classList.remove('open');
+
+    closeBtn?.addEventListener('click', closeModal);
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) closeModal();
+    });
+  }
+
+  setupContentModalEvents();
 
   function setupFilters() {
     document.querySelectorAll('.filter-chip').forEach(chip => {

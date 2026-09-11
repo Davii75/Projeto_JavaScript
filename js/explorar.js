@@ -92,6 +92,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     overlay.querySelector('#modal-genre').textContent = item.genre;
     overlay.querySelector('#modal-desc').textContent = item.desc;
 
+    const watchBtn = overlay.querySelector('#modal-watch-btn');
+    if (watchBtn) {
+      watchBtn.onclick = () => {
+        PomfyPlayer.open(item);
+      };
+    }
+
     const favBtn = overlay.querySelector('#modal-fav-btn');
     favBtn.textContent = isFav ? '♥ Nos Favoritos' : '+ Adicionar';
     favBtn.dataset.id = item.id;
